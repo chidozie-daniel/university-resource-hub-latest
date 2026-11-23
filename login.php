@@ -18,7 +18,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = 'Please enter email and password.';
     } else {
         $stmt = db()->prepare(
-            'SELECT user_id, full_name, email, password_hash, role, status, profile_image
+            'SELECT user_id, full_name, email, phone, password_hash, role, status, profile_image
              FROM users WHERE email = ? LIMIT 1'
         );
         $stmt->execute([$email]);

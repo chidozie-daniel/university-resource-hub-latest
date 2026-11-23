@@ -6,6 +6,7 @@
 require_once __DIR__ . '/auth.php';
 $user = current_user();
 $role = $user['role'] ?? 'student';
+$userImage = $user['profile_image'] ?? null;
 $activeNav = $activeNav ?? '';
 
 $roleLabel = [
@@ -52,6 +53,7 @@ if ($role === 'student') {
         ['key' => 'timetable', 'href' => '/admin/timetable.php', 'icon' => 'bi-calendar3-week', 'label' => 'Timetable'],
         ['key' => 'announcements', 'href' => '/admin/announcements.php', 'icon' => 'bi-megaphone', 'label' => 'Announcements'],
         ['key' => 'reports', 'href' => '/admin/reports.php', 'icon' => 'bi-bar-chart-line', 'label' => 'Reports'],
+        ['key' => 'profile', 'href' => '/admin/profile.php', 'icon' => 'bi-person-circle', 'label' => 'Profile'],
     ];
 }
 
@@ -80,7 +82,7 @@ $subLine = htmlspecialchars($user['email'] ?? '');
     </nav>
     <div class="uh-sidebar-foot">
       <a class="uh-nav-link" href="/logout.php" style="color:#E8B3AC;">
-        <i class="bi bi-box-arrow-left"></i><span>Log out</span>
+        <i class="bi bi-box-arrow-left"></i><span>&nbsp;&nbsp;Log out</span>
       </a>
     </div>
   </aside>
@@ -99,7 +101,11 @@ $subLine = htmlspecialchars($user['email'] ?? '');
       <div class="d-flex align-items-center gap-3">
         <div class="dropdown">
           <div class="d-flex align-items-center gap-2" style="cursor:pointer;" data-bs-toggle="dropdown">
-            <div class="uh-avatar"><?= htmlspecialchars($initials) ?></div>
+            <?php if ($userImage): ?>
+              <img src="<?= htmlspecialchars($userImage) ?>" alt="Profile Image" class="uh-avatar">
+            <?php else: ?>
+              <div class="uh-avatar"><?= htmlspecialchars($initials) ?></div>
+            <?php endif; ?>
             <div class="d-none d-md-block">
               <div class="fw-semibold fs-sm lh-1"><?= $displayName ?></div>
               <div class="fs-xs text-faint"><?= $subLine ?></div>
@@ -108,8 +114,19 @@ $subLine = htmlspecialchars($user['email'] ?? '');
           </div>
           <ul class="dropdown-menu dropdown-menu-end mt-2">
             <?php
-            $profileHref = $role === 'admin' ? '/admin/index.php' : ($role === 'lecturer' ? '/lecturer/profile.php' : '/student/profile.php');
+            $profileHref = '/admin/profile.php';
+            if ($role === 'lecturer') {
+                $profileHref = '/lecturer/profile.php';
+            } elseif ($role === 'student') {
+                $profileHref = '/student/profile.php';
+            }
+            $editProfileHref = [
+                'admin'    => '/admin/edit_profile.php',
+                'lecturer' => '/lecturer/edit_profile.php',
+                'student'  => '/student/edit_profile.php',
+            ][$role] ?? '/student/edit_profile.php';
             ?>
+            <li><a class="dropdown-item" href="<?= $editProfileHref ?>"><i class="bi bi-pencil me-2"></i>Edit Profile</a></li>
             <li><a class="dropdown-item" href="<?= $profileHref ?>"><i class="bi bi-person me-2"></i>My Profile</a></li>
             <li><hr class="dropdown-divider"></li>
             <li><a class="dropdown-item text-danger" href="/logout.php"><i class="bi bi-box-arrow-left me-2"></i>Log out</a></li>

@@ -13,6 +13,32 @@ function current_user(): ?array
     return $_SESSION['user'] ?? null;
 }
 
+function refresh_current_user(): ?array
+{
+    if (!is_logged_in()) {
+        return null;
+    }
+    $stmt = db()->prepare(
+        'SELECT user_id, full_name, email, phone, role, status, profile_image
+         FROM users WHERE user_id = ? LIMIT 1'
+    );
+    $stmt->execute([$_SESSION['user']['user_id']]);
+    $row = $stmt->fetch();
+    if ($row) {
+        $_SESSION['user'] = [
+            'user_id'       => (int) $row['user_id'],
+            'full_name'     => $row['full_name'],
+            'email'         => $row['email'],
+            'phone'         => $row['phone'],
+            'role'          => $row['role'],
+            'status'        => $row['status'],
+            'profile_image' => $row['profile_image'],
+        ];
+        return $_SESSION['user'];
+    }
+    return current_user();
+}
+
 function is_logged_in(): bool
 {
     return isset($_SESSION['user']['user_id']);
@@ -46,6 +72,7 @@ function login_user(array $userRow): void
         'user_id'   => (int) $userRow['user_id'],
         'full_name' => $userRow['full_name'],
         'email'     => $userRow['email'],
+        'phone'     => $userRow['phone'] ?? null,
         'role'      => $userRow['role'],
         'status'    => $userRow['status'],
         'profile_image' => $userRow['profile_image'] ?? null,
