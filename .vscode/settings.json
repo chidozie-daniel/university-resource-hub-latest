@@ -10,7 +10,7 @@
       "server": "localhost",
       "port": 3306,
       "driver": "MySQL",
-      "name": "UniHub Dev",
+      "name": "unihub",
       "database": "unihub",
       "username": "root",
       "connectionTimeout": 40
